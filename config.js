@@ -8,7 +8,11 @@ module.exports = {
   DASHBOARD_PORT: 3939,
 
   // Only WhatsApp groups whose name starts with this are processed.
-  CLIENT_GROUP_PREFIX: 'client-',
+  CLIENT_GROUP_PREFIX: 'FB Manager-',
+
+  // Set to true to post a "sent 5 photos ... downloaded" message in client
+  // groups. While false, files are saved but nothing is ever sent.
+  SEND_GROUP_MESSAGES: false,
 
   // How long a client group must be quiet before its "sent 5 photos" message.
   NOTIFY_AFTER_SECONDS: 10 * 60,

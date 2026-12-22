@@ -56,8 +56,8 @@ Write-Host ""
 #    build tools this fails outright, even though better-sqlite3 ships a
 #    working prebuilt binary that resolves fine at require() time regardless.
 #    --ignore-scripts skips that broken step (and every other lifecycle
-#    script); we then run only the two scripts we actually need ourselves:
-#    Puppeteer's Chromium download and patch-package.
+#    script); we then run only the two steps we actually need ourselves:
+#    install-chrome.js (see there for why not Puppeteer's own) and patch-package.
 #
 #    Chromium's cache directory is pinned to a project-relative folder via
 #    .puppeteerrc.cjs (not the default, which is under the CURRENT user's
@@ -72,12 +72,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "    Downloading Chromium for whatsapp-web.js (~200MB, needs internet)..." -ForegroundColor Yellow
-$puppeteerDir = Join-Path $PSScriptRoot 'node_modules\puppeteer'
-Push-Location $puppeteerDir
-& $NodeExe 'install.mjs'
-$puppeteerExit = $LASTEXITCODE
-Pop-Location
-if ($puppeteerExit -ne 0) {
+& $NodeExe (Join-Path $PSScriptRoot 'install-chrome.js')
+if ($LASTEXITCODE -ne 0) {
     Write-Host "[FAIL] Chromium download failed. See the error above." -ForegroundColor Red
     exit 1
 }

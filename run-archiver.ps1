@@ -36,8 +36,31 @@ if (-not $nodeExe) {
 # console's own encoding (often UTF-16LE), which otherwise mixes with the
 # UTF-8 lines this script writes itself and produces a garbled/unreadable
 # file when opened in anything that assumes a single encoding.
-& $nodeExe (Join-Path $PSScriptRoot 'index.js') 2>&1 | Out-File -FilePath $logFile -Append -Encoding utf8
-$exitCode = $LASTEXITCODE
+#
+# If the app crashes it is started again here: Task Scheduler's own restart
+# setting does not react to a program exiting with an error code. The wait
+# grows from 10 seconds to 5 minutes if it keeps crashing soon after starting.
+$delay = 10
+while ($true) {
+    $startedAt = Get-Date
+    & $nodeExe (Join-Path $PSScriptRoot 'index.js') 2>&1 | Out-File -FilePath $logFile -Append -Encoding utf8
+    $exitCode = $LASTEXITCODE
 
-"[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] ---- Process exited with code $exitCode ----" | Out-File -FilePath $logFile -Append -Encoding utf8
-exit $exitCode
+    $logFile = Join-Path $logsDir ("archiver-{0}.log" -f (Get-Date -Format 'yyyy-MM-dd'))
+    "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] ---- Process exited with code $exitCode ----" | Out-File -FilePath $logFile -Append -Encoding utf8
+    if ($exitCode -eq 0) { exit 0 } # closed normally
+
+    # A Chrome left behind by the crash would lock the saved WhatsApp login.
+    # Only this app's own copy of Chrome is closed, never the user's browser.
+    $ownChrome = (Join-Path $PSScriptRoot 'vendor\puppeteer-cache') + '\'
+    Get-Process -Name chrome -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -and $_.Path.StartsWith($ownChrome, [StringComparison]::OrdinalIgnoreCase) } |
+        Stop-Process -Force -ErrorAction SilentlyContinue
+
+    if (((Get-Date) - $startedAt).TotalMinutes -ge 10) { $delay = 10 }
+    Start-Sleep -Seconds $delay
+    $delay = [Math]::Min($delay * 2, 300)
+
+    $logFile = Join-Path $logsDir ("archiver-{0}.log" -f (Get-Date -Format 'yyyy-MM-dd'))
+    "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] ---- Restarting WhatsApp Archiver after a crash ----" | Out-File -FilePath $logFile -Append -Encoding utf8
+}

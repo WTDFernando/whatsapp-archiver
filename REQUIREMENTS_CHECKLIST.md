@@ -47,7 +47,7 @@ All dependencies are installed and verified:
 | `mediaHandler.js` | ✓ | File download & organization |
 | `messageStore.js` | ✓ | SQLite database backend |
 | `excelExporter.js` | ✓ | Excel workbook generation |
-| `groupNotifier.js` | ✓ | Message sent back to the client's group |
+| `groupNotifier.js` | ✓ | Optional message to the client's group (off by default) |
 | `actionDetector.js` | ✓ | Action item detection (keywords) |
 | `package.json` | ✓ | Dependency manifest |
 | `test-setup.js` | ✓ | Pre-flight validation script |
@@ -131,7 +131,13 @@ node index.js
 Edit `config.js` to customize:
 
 ```javascript
-// How long a client group must be quiet before its "downloaded" message
+// Only groups whose name starts with this are processed
+CLIENT_GROUP_PREFIX: 'FB Manager-',
+
+// Set to true to post a "downloaded" message in the group (off by default)
+SEND_GROUP_MESSAGES: false,
+
+// If messages are on: how long a group must be quiet before one is sent
 NOTIFY_AFTER_SECONDS: 10 * 60,
 
 // Keywords that mark a message as an "Action Item"
@@ -170,7 +176,7 @@ Client Works/<date>/<group> - <hour>/
 
 1. **Unofficial Library**: `whatsapp-web.js` is not endorsed by WhatsApp
    - No guarantee against account restrictions
-   - Keep usage moderate (one group message per batch of files)
+   - Keep usage moderate (group messages are off by default)
 
 2. **Excel Locking**: If you have `MessageLog.xlsx` open in Excel:
    - Application will fail to update temporarily

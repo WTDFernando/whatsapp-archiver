@@ -52,7 +52,7 @@ node index.js
 
 ### 2. **Test the Setup**
 
-Once connected, have someone (or use a test account) send these to a group whose name starts with `client-`:
+Once connected, have someone (or use a test account) send these to a group whose name starts with `FB Manager -` (for example `FB Manager - Saman`):
 - ✉️ A text message
 - 📷 An image
 - 🎥 A video
@@ -79,7 +79,7 @@ Press `Ctrl+C` in PowerShell to gracefully shut down (exports Excel file before 
 whatsapp-archiver/
 ├── Client Works/
 │   ├── 2026-12-03/
-│   │   └── Client-Hiroon - 4.00 - 5.00 pm/
+│   │   └── FB Manager - Saman - 4.00 - 5.00 pm/
 │   │       └── 16-14_photo1.jpg
 │   └── MessageLog.xlsx (Excel workbook with 3 sheets)
 ├── archive.db (SQLite database)
@@ -107,7 +107,13 @@ whatsapp-archiver/
 Edit `config.js` to customize:
 
 ```javascript
-// How long a client group must be quiet before its "downloaded" message
+// Only groups whose name starts with this are processed
+CLIENT_GROUP_PREFIX: 'FB Manager-',
+
+// Set to true to post a "downloaded" message in the group (off by default)
+SEND_GROUP_MESSAGES: false,
+
+// If messages are on: how long a group must be quiet before one is sent
 NOTIFY_AFTER_SECONDS: 10 * 60,
 
 // Keywords that trigger "Action Item" flag

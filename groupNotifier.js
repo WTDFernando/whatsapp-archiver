@@ -35,6 +35,7 @@ function createNotifier(send) {
     const batch = batches.get(chatId);
     batches.delete(chatId);
     if (!batch.firstAt) return; // nothing was saved
+    if (config.SEND_GROUP_MESSAGES !== true) return; // turned off in config.js
 
     // Safety check: never message a private chat or any other group.
     if (!chatId.endsWith('@g.us') || !isClientGroup(batch.groupName)) return;
