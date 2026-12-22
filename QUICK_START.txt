@@ -43,7 +43,7 @@ Open http://localhost:3939 any time in your browser to:
   • Raw Log - Every message with timestamp
   • Daily Summary - Count per contact per day
   • Action Items - Flagged tasks/requests (with a Done/Pending toggle)
-✓ One message back to the client's group after each batch of files
+✓ Optional message to the client's group after each batch of files (off by default)
 ✓ Organized downloads: Client Works/<date>/<group> - <hour>/
 ✓ SQLite database backend (archive.db)
 

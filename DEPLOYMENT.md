@@ -118,8 +118,8 @@ tail of today's log file.
 - The phone linked to the account must stay connected to the internet. If
   WhatsApp is force-closed on the phone for an extended period, the linked
   device session can drop and need re-linking.
-- All settings (group message delay, action-item keywords, export interval) live
-  in `config.js` and can be edited any time — restart the task afterward
+- All settings (group name prefix, group messages on/off, action-item keywords,
+  export interval) live in `config.js` and can be edited any time — restart the task afterward
   (see below) for changes to take effect.
 
 ---
