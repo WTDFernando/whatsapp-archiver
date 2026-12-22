@@ -180,7 +180,7 @@ let client = null;
 let reinitTimer = null;
 let reconnectDelayMs = 3000;
 const MAX_RECONNECT_DELAY_MS = 60000;
-let consecutiveRecoverableErrors = 0;
+let clearSessionOnReinit = false;
 
 // Builds a fresh Client and wires up all its event handlers. Called once at
 // startup and again every time the WhatsApp session needs to be
@@ -212,7 +212,6 @@ function createClient() {
   newClient.on('ready', () => {
     console.log('[archiver] WhatsApp client ready.');
     reconnectDelayMs = 3000; // connection is healthy again - reset backoff
-    consecutiveRecoverableErrors = 0;
     qrState.setState({ status: 'ready', qrDataUrl: null, lastReadyAt: Date.now(), lastError: null });
     dashboard.broadcast('status', qrState.getState());
     catchUp(newClient);
@@ -247,6 +246,9 @@ function createClient() {
 // since relying on an external process manager to restart the whole app has
 // proven unreliable in practice for this exact scenario.
 function scheduleReinit({ reason, clearSession }) {
+  // Remembered even if a reinit is already pending, so a logout that follows
+  // another error still clears the session.
+  if (clearSession) clearSessionOnReinit = true;
   if (reinitTimer) return; // a reinit is already pending
   qrState.setState({ status: 'disconnected', lastError: reason });
   dashboard.broadcast('status', qrState.getState());
@@ -282,7 +284,8 @@ function scheduleReinit({ reason, clearSession }) {
       console.warn('[archiver] Could not force-kill previous browser process:', err.message);
     }
 
-    if (clearSession) {
+    if (clearSessionOnReinit) {
+      clearSessionOnReinit = false;
       try {
         fs.rmSync(SESSION_DIR, { recursive: true, force: true });
         console.log('[archiver] Cleared stale WhatsApp session - a fresh QR code will be generated.');
@@ -362,15 +365,13 @@ function isRecoverableClientError(err) {
   return stack.includes('puppeteer-core') || stack.includes('whatsapp-web.js');
 }
 
-// The first occurrence tries a soft reconnect (keep the existing session -
-// it may just have been a one-off network blip). If it keeps happening
-// without ever reaching 'ready' in between, the session is almost certainly
-// genuinely invalid (e.g. the device really was unlinked) and gets cleared.
+// Always keeps the saved login, however often this happens: these errors also
+// come from network drops and a slow PC, and clearing it would stop archiving
+// until someone scans a new QR code. Only WhatsApp reporting a logout or an
+// auth failure clears it.
 function handleRecoverableError(err) {
   console.warn('[archiver] Recoverable Puppeteer/WhatsApp error, reconnecting in place:', err.message);
-  const clearSession = consecutiveRecoverableErrors >= 1;
-  consecutiveRecoverableErrors++;
-  scheduleReinit({ reason: err.message, clearSession });
+  scheduleReinit({ reason: err.message, clearSession: false });
 }
 
 process.on('uncaughtException', err => {
