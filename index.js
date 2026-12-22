@@ -353,7 +353,10 @@ const RECOVERABLE_ERROR_PATTERNS = [
   'Session closed',
   'Target closed',
   'Protocol error',
-  'Connection closed'
+  'Connection closed',
+  // whatsapp-web.js throws these two as plain strings, not Error objects
+  'auth timeout',
+  'ready timeout'
 ];
 
 function isRecoverableClientError(err) {
@@ -370,8 +373,9 @@ function isRecoverableClientError(err) {
 // until someone scans a new QR code. Only WhatsApp reporting a logout or an
 // auth failure clears it.
 function handleRecoverableError(err) {
-  console.warn('[archiver] Recoverable Puppeteer/WhatsApp error, reconnecting in place:', err.message);
-  scheduleReinit({ reason: err.message, clearSession: false });
+  const reason = err.message || String(err);
+  console.warn('[archiver] Recoverable Puppeteer/WhatsApp error, reconnecting in place:', reason);
+  scheduleReinit({ reason, clearSession: false });
 }
 
 process.on('uncaughtException', err => {
