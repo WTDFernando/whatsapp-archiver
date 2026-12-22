@@ -1,0 +1,19 @@
+node_modules/
+.wwebjs_auth/
+.wwebjs_cache/
+archive.db
+archive.db-wal
+archive.db-shm
+MessageLog.xlsx
+MessageLog.xlsx.tmp
+state.json
+Downloads/
+DownloadsNew/
+Client Works/
+settings.json
+.claude/
+*.log
+logs/
+debug.log
+*.zip
+vendor/

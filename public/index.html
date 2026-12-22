@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>WhatsApp Archiver</title>
+<style>
+/* Inlined directly in the document (not a separate .css request) so panel
+   show/hide can never be broken by a stylesheet failing to load/apply. */
+[hidden] { display: none !important; }
+
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --panel-border: #334155;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #25d366;
+  --warn: #f59e0b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+header h1 { font-size: 18px; margin: 0; }
+
+nav { display: flex; gap: 8px; }
+
+nav button {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+nav button.active {
+  background: var(--accent);
+  color: #04220f;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+main { padding: 24px; max-width: 1100px; margin: 0 auto; }
+
+.center-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  text-align: center;
+  gap: 16px;
+}
+
+.qr-box { background: #fff; padding: 16px; border-radius: 12px; }
+.qr-box img { display: block; width: 260px; height: 260px; }
+
+.spinner {
+  width: 36px; height: 36px;
+  border: 4px solid var(--panel-border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px; }
+
+.tile {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.tile .value { font-size: 28px; font-weight: 700; }
+.tile .label { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.toolbar-actions { display: flex; gap: 8px; }
+
+button.secondary {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+button.secondary:hover { border-color: var(--accent); }
+
+.field-row { display: flex; gap: 8px; }
+.field-row input { flex: 1; }
+
+.period-select { margin-bottom: 0; }
+.period-select select, .filters select, .filters input {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--panel-border); font-size: 14px; }
+th { color: var(--muted); font-weight: 600; }
+
+.section-title { font-size: 16px; font-weight: 600; margin: 24px 0 8px; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; }
+.badge.group { background: #1d3a5f; color: #93c5fd; }
+.badge.individual { background: #1d3a2a; color: #86efac; }
+
+.status-pill { border: none; border-radius: 999px; padding: 4px 12px; font-size: 12px; cursor: pointer; font-weight: 600; }
+.status-pill.pending { background: #4a3113; color: var(--warn); }
+.status-pill.done { background: #123a24; color: var(--accent); }
+
+.pagination { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+.pagination button {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.pagination button:disabled { opacity: 0.4; cursor: default; }
+
+.live-feed { max-height: 260px; overflow-y: auto; padding: 0; margin: 0; }
+.live-feed li { list-style: none; padding: 6px 0; border-bottom: 1px solid var(--panel-border); font-size: 13px; }
+
+form.settings-form { display: flex; flex-direction: column; gap: 14px; max-width: 480px; }
+form.settings-form label { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+form.settings-form input { padding: 8px 10px; border-radius: 6px; border: 1px solid var(--panel-border); background: var(--panel); color: var(--text); }
+
+button.primary {
+  background: var(--accent);
+  color: #04220f;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.banner { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-top: 10px; }
+.banner.info { background: #1d3a5f; color: #93c5fd; }
+.banner.warn { background: #4a3113; color: var(--warn); }
+
+.muted { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>WhatsApp Archiver</h1>
+  <nav id="nav" hidden>
+    <button data-panel="dashboard" class="active">Dashboard</button>
+    <button data-panel="search">Search</button>
+    <button data-panel="actions">Action Items</button>
+    <button data-panel="settings">Settings</button>
+  </nav>
+</header>
+
+<main>
+
+  <section id="panel-starting" class="center-column">
+    <div class="spinner"></div>
+    <p>Starting up, please wait...</p>
+  </section>
+
+  <section id="panel-qr" class="center-column" hidden>
+    <h2>Scan this QR code with WhatsApp</h2>
+    <p class="muted">WhatsApp on your phone &rarr; Settings &rarr; Linked Devices &rarr; Link a Device</p>
+    <div class="qr-box"><img id="qr-img" alt="QR code"></div>
+    <p class="muted" id="qr-hint">The code refreshes automatically every 20-30 seconds until scanned.</p>
+  </section>
+
+  <section id="panel-disconnected" class="center-column" hidden>
+    <div class="spinner"></div>
+    <p>Reconnecting to WhatsApp automatically&hellip;</p>
+    <p class="muted">If the device was unlinked from your phone, a new QR code will appear here shortly.</p>
+  </section>
+
+  <section id="panel-dashboard" hidden>
+    <div class="toolbar">
+      <div class="period-select">
+        <select id="period-select">
+          <option value="today">Today</option>
+          <option value="7d">Last 7 days</option>
+          <option value="30d">Last 30 days</option>
+          <option value="all">All time</option>
+        </select>
+      </div>
+      <div class="toolbar-actions">
+        <button class="secondary" id="open-downloads-btn">Open Downloads Folder</button>
+        <button class="secondary" id="open-excel-btn">Open Excel Sheet</button>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="value" id="tile-messages">-</div><div class="label">Messages</div></div>
+      <div class="tile"><div class="value" id="tile-chats">-</div><div class="label">Groups</div></div>
+      <div class="tile"><div class="value" id="tile-media">-</div><div class="label">Documents / Media</div></div>
+    </div>
+
+    <div class="section-title">By group</div>
+    <table>
+      <thead><tr><th>Name</th><th>Type</th><th>Messages</th><th>Media</th></tr></thead>
+      <tbody id="by-chat-body"></tbody>
+    </table>
+
+    <div class="section-title">Live activity</div>
+    <ul class="live-feed" id="live-feed"></ul>
+  </section>
+
+  <section id="panel-search" hidden>
+    <div class="filters">
+      <input type="date" id="f-start" title="Start date">
+      <input type="date" id="f-end" title="End date">
+      <select id="f-name"><option value="">All groups</option></select>
+      <select id="f-mediaType">
+        <option value="">Any media</option>
+        <option value="images">Images</option>
+        <option value="videos">Videos</option>
+        <option value="audio">Audio</option>
+        <option value="documents">Documents</option>
+      </select>
+      <input type="text" id="f-q" placeholder="Search message text&hellip;">
+      <button class="primary" id="search-btn">Search</button>
+    </div>
+    <table>
+      <thead><tr><th>Date</th><th>Time</th><th>Chat</th><th>Type</th><th>Message</th><th>Media</th></tr></thead>
+      <tbody id="search-body"></tbody>
+    </table>
+    <div class="pagination">
+      <button id="prev-page">&laquo; Prev</button>
+      <span id="page-info" class="muted"></span>
+      <button id="next-page">Next &raquo;</button>
+    </div>
+  </section>
+
+  <section id="panel-actions" hidden>
+    <div class="filters">
+      <select id="a-name"><option value="">All groups</option></select>
+      <select id="a-status">
+        <option value="">All statuses</option>
+        <option value="Pending">Pending</option>
+        <option value="Done">Done</option>
+      </select>
+    </div>
+    <table>
+      <thead><tr><th>Date</th><th>Chat</th><th>Message</th><th>Status</th></tr></thead>
+      <tbody id="actions-body"></tbody>
+    </table>
+  </section>
+
+  <section id="panel-settings" hidden>
+    <form class="settings-form" id="settings-form">
+      <label>Downloads folder (images/videos/documents)
+        <span class="field-row">
+          <input type="text" name="BASE_DIR" id="s-base-dir">
+          <button type="button" class="secondary" id="open-downloads-btn-settings">Open</button>
+        </span>
+      </label>
+      <label>Excel log file path (a folder is fine - MessageLog.xlsx is created inside it)
+        <span class="field-row">
+          <input type="text" name="LOG_FILE" id="s-log-file">
+          <button type="button" class="secondary" id="open-excel-btn-settings">Open</button>
+        </span>
+      </label>
+      <label>Dashboard port (requires restart)
+        <input type="text" name="DASHBOARD_PORT" id="s-port">
+      </label>
+      <button type="submit" class="primary">Save settings</button>
+    </form>
+    <div id="settings-banner"></div>
+    <p class="muted">Changing a folder does not move existing files &mdash; new downloads/exports just start going to the new location.</p>
+  </section>
+
+</main>
+
+<script src="dashboard.js"></script>
+</body>
+</html>

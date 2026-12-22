@@ -1,0 +1,79 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                  WHATSAPP ARCHIVER - QUICK START GUIDE                       ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+🚀 INSTALL IN 2 STEPS (no admin/UAC prompt needed):
+
+1. DOUBLE-CLICK "INSTALL.bat"
+   ────────────────────────────────────────────────────────────────────────
+   This automatically installs everything it needs (Chromium, dependencies)
+   and opens a browser window pointed at the dashboard. Takes a few minutes
+   the first time (needs internet access); just wait for it to finish.
+
+
+2. SCAN THE QR CODE
+   ────────────────────────────────────────────────────────────────────────
+   ✓ A QR code appears in the browser window that opens automatically
+   ✓ On your phone: WhatsApp → Settings → Linked Devices → Link a Device
+   ✓ Scan the code shown on screen
+   ✓ The page switches to the live dashboard once linked - done!
+
+That's it. The app now runs automatically every time you log in to Windows,
+and restarts itself automatically if it ever crashes.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🖥️  THE DASHBOARD:
+
+Open http://localhost:3939 any time in your browser to:
+  • See how many messages/documents arrived today (or any date range)
+  • Search past messages by sender, date, media type, or text
+  • View and check off Action Items per chat
+  • Change where Downloads/Excel files are saved
+  • Open the Downloads folder or the Excel file with one click
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ WHAT YOU GET:
+
+✓ Automatic file archiving (images, videos, documents, audio)
+✓ Excel workbook with 3 sheets:
+  • Raw Log - Every message with timestamp
+  • Daily Summary - Count per contact per day
+  • Action Items - Flagged tasks/requests (with a Done/Pending toggle)
+✓ One message back to the client's group after each batch of files
+✓ Organized downloads: Client Works/<date>/<group> - <hour>/
+✓ SQLite database backend (archive.db)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🐛 QUICK TROUBLESHOOTING:
+
+Problem: Dashboard won't load at http://localhost:3939
+→ Check if it's running: right-click Start button → Task Manager → look for
+  "node.exe". If missing, just log out and back in (or restart the PC) -
+  the scheduled task starts it automatically at login.
+
+Problem: Need to check on it from PowerShell
+→ cd to this folder, then run: .\check-status.ps1
+
+Problem: Need to relink WhatsApp (unlinked, or switching phones)
+→ Open the dashboard - if disconnected, a fresh QR code appears
+  automatically within a few seconds, no restart needed.
+
+Problem: Excel file shows a "locked" warning
+→ Close MessageLog.xlsx if it's open in Excel; it syncs automatically once
+  closed (data is always safe in the database regardless).
+
+Problem: Want to completely remove auto-start
+→ Run: .\uninstall-autostart.ps1  (your data is kept untouched)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📖 MORE DETAILS: see DEPLOYMENT.md
+
+═══════════════════════════════════════════════════════════════════════════════
